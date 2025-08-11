@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Welcome</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+
+</head>
+
+<script src="{{ url_for('static', filename='chart.js') }}"></script>
+
+<script src="{{ url_for('static', filename='jquery.js') }}"></script>
+
+
+<script>
+$("#files").change(function() {
+  filename = this.files[0].name;
+  console.log(filename);
+});
+</script>
+
+<script>
+function copyTable(el) {
+  var body = document.body,
+    range,
+    sel;
+  if (document.createRange && window.getSelection) {
+    range = document.createRange();
+    sel = window.getSelection();
+    sel.removeAllRanges();
+    try {
+      range.selectNodeContents(el);
+      sel.addRange(range);
+    } catch (e) {
+      range.selectNode(el);
+      sel.addRange(range);
+    }
+  } else if (body.createTextRange) {
+    range = body.createTextRange();
+    range.moveToElementText(el);
+    range.select();
+  }
+  document.execCommand("Copy");
+}
+</script>
+
+
+<body>
+    <div class="container">
+        <h2 style="text-align:left">Seasonal Trend Decomposition Using Loess</h2>
+    
+        <div>
+            <p3 style="text-align:left">Select file and click to Upload sample excel file that is compatible. The script will calculate trend component, seasonal component and residual component of the time series data. Plots all components and prints residual series on a table.</p3>
+        </div>
+        <br>
+        <br>
+
+        <h1>Upload Excel File (.xlsx)</h1>
+            <form action="{{ url_for('view') }}" method="post" enctype="multipart/form-data">
+                <label for="files" class="btn">Click to Select File</label>
+                <input id="files" style="display:none;" type="file" name="file"
+                    accept="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel">
+                <input class="custominput" type="submit" value="Upload">
+            </form>
+
+        <br> 
+        <br>
+
+        <div>
+            <canvas id="first_chart"></canvas>
+        </div>
+
+        <br>
+        <br>
+
+        <div>
+            <canvas id="second_chart"></canvas>
+        </div>
+
+        <br>
+        <br>
+
+        <div>
+            <canvas id="third_chart"></canvas>
+        </div>
+
+        <br>
+        <br>
+
+        <div>
+            <canvas id="fourth_chart"></canvas>
+        </div>
+
+        <br>
+        <br>
+
+        
+
+
+        <table class="styled-table" id="table">
+        <thead>
+            <tr>
+                <th>date</th>
+                <th>residual values</th>
+            </tr>
+        </thead>
+        <tbody>
+
+            {% for element in residual_table %}
+                        
+            <tr>
+                <td>{{ element[0] }}</td>  
+                <td>{{ element[1] }}</td>
+            </tr>
+                        
+            {% endfor %}
+
+        </tbody>
+        </table>
+
+        <br>
+        <br>
+
+        <button id="copy" style="display: block; margin: auto;" class="button" type="button" onclick="copyTable(document.getElementById('table'))">Copy to Clipboard</button>
+       
+        <script>
+        const chart_a = document.getElementById('first_chart');
+
+        new Chart(chart_a, {
+            type: 'line',
+            data: {
+            labels: {{ labels | safe }},
+            datasets: [{
+                label: 'Prices',
+                data: {{ values | safe }},
+                borderWidth: 1
+            }]
+            },
+            options: {
+                scales: {
+                    y: {
+                        beginAtZero: true
+                    }
+                }
+            }
+        });
+        
+        </script>
+ 
+
+
+        <script>
+        const chart_b = document.getElementById('second_chart');
+
+        new Chart(chart_b, {
+            type: 'line',
+            data: {
+            labels: {{ labels | safe }},
+            datasets: [{
+                label: 'Trend',
+                data: {{ trend | safe }},
+                borderWidth: 1,
+                borderColor: 'rgb(75, 192, 192)',
+            }]
+            },
+            options: {
+                scales: {
+                    y: {
+                        beginAtZero: true
+                    }
+                }
+            }
+        });
+        
+        </script>
+
+
+        <script>
+        const chart_c = document.getElementById('third_chart');
+
+        new Chart(chart_c, {
+            type: 'line',
+            data: {
+            labels: {{ labels | safe }},
+            datasets: [{
+                label: 'Seasonal',
+                data: {{ seasonal | safe }},
+                borderWidth: 1,
+                borderColor: 'rgb(30, 150, 50)',
+            }]
+            },
+            options: {
+                scales: {
+                    y: {
+                        beginAtZero: true
+                    }
+                }
+            }
+        });
+        
+        </script>
+
+        <script>
+        const chart_d = document.getElementById('fourth_chart');
+
+        new Chart(chart_d, {
+            type: 'line',
+            data: {
+            labels: {{ labels | safe }},
+            datasets: [{
+                label: 'Residual',
+                data: {{ resid | safe }},
+                borderWidth: 1,
+                borderColor: 'rgb(240, 26, 26)',
+            }]
+            },
+            options: {
+                scales: {
+                    y: {
+                        beginAtZero: true
+                    }
+                }
+            }
+        });
+        
+        </script>
+
+
+
+
+        <br> 
+        <br>
+        
+
+
+        
+
+</body>
+</html>
+
+
